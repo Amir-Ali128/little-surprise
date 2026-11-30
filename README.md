@@ -30,11 +30,15 @@ calm-motion mode, and the optional **gece atölyesi** (night lab).
 
 | Feature | Model | Where it runs |
 |---|---|---|
-| Similar notes / constellation clusters | Multilingual MiniLM embeddings (frozen) + K-Means; TF-IDF baseline | precomputed offline |
-| Free-text semantic search over existing messages + tone-tinted lighting | Distilled BiLSTM-attention student (hashed subwords, TR/FA/EN) | browser (ONNX Runtime Web) |
-| Image → atmosphere | Fine-tuned ImageNet CNN head (roses / other flowers / other) | browser |
+| Similar notes (cross-lingual) / constellation clusters | Multilingual MiniLM embeddings (frozen) + K-Means | precomputed offline |
+| Free-text search over existing messages | TF-IDF character n-grams | browser |
+| Tone-tinted lighting (TR · FA · EN) | Hashed-subword BiLSTM-attention, INT8 ONNX, 3.75 MB | browser (ONNX Runtime Web) |
+| Image → atmosphere | MobileNetV3-Small + trained head (roses / other flowers / other), 6.1 MB | browser |
 | Preference → atmosphere | Deterministic transparent recommender (no fabricated training data) | browser |
 | "Bu an için" note | Claude, V2 prompt verbatim, structured output + validation; offline fallback | server |
+
+Headline numbers (held-out test sets): tone macro-F1 0.826 (TR 0.847 · FA 0.898 · EN 0.675);
+cross-lingual message retrieval recall@1 0.932; image classifier macro-F1 0.928. Screenshots: `docs/screenshots/`.
 
 Measured results, limitations and intended use: **[MODEL_CARD.md](MODEL_CARD.md)**.
 Full report: **[FINAL_REPORT.md](FINAL_REPORT.md)**.
