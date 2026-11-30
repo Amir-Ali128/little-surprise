@@ -1,0 +1,59 @@
+{
+  "name": "little-surprise",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Little Surprise V3 — Midnight Angel Signature Edition. A private, password-protected digital gift.",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "postinstall": "node scripts/copy-ort-wasm.mjs",
+    "dev": "next dev",
+    "build": "next build && node scripts/check-bundle-privacy.mjs",
+    "start": "next start -p ${PORT:-3000}",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "test:py": "python3 -m pytest tests/python -q",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/vazirmatn": "5.3.0",
+    "@react-three/fiber": "9.8.2",
+    "framer-motion": "12.43.0",
+    "next": "15.5.29",
+    "onnxruntime-web": "1.22.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "server-only": "0.0.1",
+    "three": "0.187.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@eslint/eslintrc": "3.3.1",
+    "@playwright/test": "1.63.0",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "22.18.6",
+    "@types/react": "19.1.13",
+    "@types/react-dom": "19.1.9",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "5.0.4",
+    "autoprefixer": "10.4.21",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.29",
+    "jsdom": "26.1.0",
+    "onnxruntime-node": "1.22.0",
+    "postcss": "8.5.33",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "overrides": {
+    "postcss": "8.5.33"
+  }
+}

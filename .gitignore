@@ -36,3 +36,19 @@ dist/
 
 # Generated files
 tannaz_qr.png
+
+# Next.js / Node
+node_modules/
+.next/
+out/
+next-env.d.ts
+public/ort/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# ML data & checkpoints (large / third-party licensed)
+ml/data
+ml/data/
+*.pt
+__pycache__/
