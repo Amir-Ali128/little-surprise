@@ -39,8 +39,8 @@ export class VisionModel {
     readonly meta: VisionMeta,
   ) {}
 
-  static async create(ort: OrtVision, model: string | Uint8Array, meta: VisionMeta) {
-    const session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+  static async create(ort: OrtVision, model: string | Uint8Array, meta: VisionMeta, providers: string[] = ["wasm"]) {
+    const session = await ort.InferenceSession.create(model, { executionProviders: providers, graphOptimizationLevel: "all" });
     return new VisionModel(ort, session, meta);
   }
 

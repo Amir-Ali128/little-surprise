@@ -15,13 +15,12 @@ const read = (p: string) => readFileSync(join(root, p));
 const has = (p: string) => existsSync(join(root, p));
 
 describe.runIf(has("public/models/tone/model.onnx"))("tone / semantic encoder", () => {
-  const meta: ToneMeta = JSON.parse(read("public/models/tone/meta.json").toString());
-  const cases: { text: string; probs: number[]; embedding_head: number[]; embedding_norm: number }[] = JSON.parse(
-    read("tests/fixtures/tone/onnx_cases.json").toString(),
-  );
+  const meta = (): ToneMeta => JSON.parse(read("public/models/tone/meta.json").toString());
+  const cases = (): { text: string; probs: number[]; embedding_head: number[]; embedding_norm: number }[] =>
+    JSON.parse(read("tests/fixtures/tone/onnx_cases.json").toString());
   it("matches Python ONNX outputs for every fixture", async () => {
-    const model = await ToneModel.create(ort as unknown as OrtLike, new Uint8Array(read("public/models/tone/model.onnx")), meta);
-    for (const c of cases) {
+    const model = await ToneModel.create(ort as unknown as OrtLike, new Uint8Array(read("public/models/tone/model.onnx")), meta(), ["cpu"]);
+    for (const c of cases()) {
       const r = await model.run(c.text);
       expect(r.pSoft).toBeCloseTo(c.probs[1]!, 4);
       Array.from(r.embedding.slice(0, 16)).forEach((v, i) => expect(v).toBeCloseTo(c.embedding_head[i]!, 4));
@@ -29,16 +28,16 @@ describe.runIf(has("public/models/tone/model.onnx"))("tone / semantic encoder", 
     }
   });
   it("says 'unsure' for empty input instead of guessing", async () => {
-    const model = await ToneModel.create(ort as unknown as OrtLike, new Uint8Array(read("public/models/tone/model.onnx")), meta);
+    const model = await ToneModel.create(ort as unknown as OrtLike, new Uint8Array(read("public/models/tone/model.onnx")), meta(), ["cpu"]);
     expect((await model.run("")).label).toBe("unsure");
   });
 });
 
 describe.runIf(has("public/models/vision/model.onnx"))("vision classifier", () => {
-  const meta: VisionMeta = JSON.parse(read("public/models/vision/meta.json").toString());
-  const cases: { file: string; label: string; probs: number[] }[] = JSON.parse(read("tests/fixtures/vision/expected.json").toString());
   it("matches Python ONNX probabilities on 224×224 fixtures", async () => {
-    const model = await VisionModel.create(ort as never, new Uint8Array(read("public/models/vision/model.onnx")), meta);
+    const meta: VisionMeta = JSON.parse(read("public/models/vision/meta.json").toString());
+    const cases: { file: string; label: string; probs: number[] }[] = JSON.parse(read("tests/fixtures/vision/expected.json").toString());
+    const model = await VisionModel.create(ort as never, new Uint8Array(read("public/models/vision/model.onnx")), meta, ["cpu"]);
     for (const c of cases) {
       const rgb = new Uint8Array(read(`tests/fixtures/vision/${c.file}`));
       const r = await model.classify(rgb, 3);

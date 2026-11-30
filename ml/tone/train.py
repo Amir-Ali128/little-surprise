@@ -61,7 +61,8 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--seed", type=int, default=13)
     ap.add_argument("--bs", type=int, default=128)
-    ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--lr", type=float, default=1.5e-3)
+    ap.add_argument("--dropout", type=float, default=0.4)
     ap.add_argument("--alpha", type=float, default=1.0, help="weight of distillation loss")
     ap.add_argument("--patience", type=int, default=3)
     args = ap.parse_args()
@@ -83,7 +84,10 @@ def main() -> None:
     texts = train.text.astype(str).tolist() + extra.text.astype(str).tolist()
     y = np.concatenate([train.y.values, -np.ones(len(extra), dtype=np.int64)])
     teach = np.concatenate([T_train, extra_T]).astype(np.float32)
-    lang_w = train.lang.map(lambda l: len(train) / (3 * (train.lang == l).sum())).values
+    # sqrt-balanced language weights: lifts the small EN/FA sets without making each
+    # of their rows count ~18x (run 1 used full balancing and over-fitted them).
+    lang_w = train.lang.map(lambda l: np.sqrt(len(train) / (3 * (train.lang == l).sum()))).values
+    lang_w = lang_w / lang_w.mean()
     w = np.concatenate([lang_w, np.zeros(len(extra))]).astype(np.float32)
 
     t0 = time.time()
@@ -91,8 +95,8 @@ def main() -> None:
     enc_val = encode_all(val.text.astype(str).tolist())
     print(f"tokenised {len(enc)} + {len(enc_val)} in {time.time() - t0:.0f}s", flush=True)
 
-    model = StudentEncoder(BUCKETS)
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    model = StudentEncoder(BUCKETS, dropout=args.dropout)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-2)
     steps = args.epochs * ((len(enc) + args.bs - 1) // args.bs)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=steps, pct_start=0.1)
     ce = torch.nn.CrossEntropyLoss(reduction="none")

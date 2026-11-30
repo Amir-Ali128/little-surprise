@@ -33,9 +33,9 @@ export class ToneModel {
     readonly meta: ToneMeta,
   ) {}
 
-  static async create(ort: OrtLike, model: string | Uint8Array, meta: ToneMeta): Promise<ToneModel> {
+  static async create(ort: OrtLike, model: string | Uint8Array, meta: ToneMeta, providers: string[] = ["wasm"]): Promise<ToneModel> {
     if (meta.max_feats !== MAX_FEATS) throw new Error("tokenizer/model mismatch");
-    const session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+    const session = await ort.InferenceSession.create(model, { executionProviders: providers, graphOptimizationLevel: "all" });
     return new ToneModel(ort, session, meta);
   }
 
