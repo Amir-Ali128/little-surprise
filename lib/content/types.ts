@@ -114,7 +114,6 @@ export interface V3Content {
       motif: { label: string; roses: string; stars: string; carbon: string; wings: string };
     };
     image: { roses: string; other_flowers: string; not_flower: string; unsure: string };
-    neural: string;
     lexical: string;
   };
 }

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { messageByKey } from "@/lib/content/messages";
 import messages from "@/data/messages.json";
 import { recommendAtmosphere, resolveAtmosphere } from "@/lib/personalization/recommend";
-import { searchIndex } from "@/lib/ml/semantic";
 
 describe("atmosphere recommendation (deterministic baseline)", () => {
   it("returns null without explicit preferences (nothing inferred)", () => expect(recommendAtmosphere({})).toBeNull());
@@ -28,18 +27,5 @@ describe("message lookup & semantic index", () => {
     expect(messageByKey(messages, "tr:1")!.text).toBe(messages.turkish[0]!.text);
     expect(messageByKey(messages, "fa:1")!.meaning).toBe(messages.farsi[0]!.meaning);
     expect(messageByKey(messages, "xx:1")).toBeNull();
-  });
-  it("keeps the best score per message key", () => {
-    const index = {
-      keys: ["a", "b"],
-      rows: [
-        { key: "a", vec: new Float32Array([1, 0]) },
-        { key: "b", vec: new Float32Array([0.6, 0.8]) },
-        { key: "b", vec: new Float32Array([0, 1]) },
-      ],
-    };
-    const r = searchIndex(index, new Float32Array([0, 1]), 2);
-    expect(r[0]).toEqual({ key: "b", score: 1 });
-    expect(r).toHaveLength(2);
   });
 });

@@ -1,0 +1,20 @@
+{
+ "labels": [
+  "heavy",
+  "soft"
+ ],
+ "label_meaning": "binary polarity of the WRITTEN TEXT only; used to tint visuals, never to infer a person's emotions",
+ "threshold": 0.8,
+ "embedding_dim": 384,
+ "embedding_note": "distilled embedding is exported for evaluation only; the UI does not use it (see MODEL_CARD.md)",
+ "input": "ids",
+ "outputs": {
+  "probs": "probs",
+  "embedding": "embedding",
+  "attention": "attention"
+ },
+ "max_feats": 24,
+ "buckets": 32768,
+ "tokenizer_version": 1,
+ "precision": "int8-dynamic"
+}

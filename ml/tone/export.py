@@ -2,7 +2,7 @@
 
 python ml/tone/export.py
   -> public/models/tone/{model.onnx, meta.json}
-  -> public/models/recommend/{message_index.json, message_index.bin, neighbors.json}
+  -> public/models/recommend/neighbors.json  (teacher-space nearest neighbours of every message)
   -> ml/evaluation/tone_metrics.json, docs/ml/tone_confusion.png, docs/ml/tone_loss.png
   -> tests/fixtures/tone/onnx_cases.json (Python ONNX outputs for the TS parity test)
 
@@ -78,6 +78,7 @@ def main() -> None:
         opset_version=17,
         dynamo=False,
     )
+    model.eval()  # torch.onnx.export restores the wrapper's (train) mode afterwards
     int8 = D / "student_int8.onnx"
     quantize_dynamic(str(fp32), str(int8), weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul", "Gather", "LSTM", "Gemm"])
 
@@ -171,11 +172,10 @@ def main() -> None:
     overlap = [len(set(topk(qs[i])) & set(topk(Tt[i]))) / 3 for i in range(len(qtexts))]
     results["semantic_search_top3_overlap_student_vs_teacher"] = {"queries": len(qtexts), "mean_overlap": float(np.mean(overlap))}
 
-    # message index for the browser (teacher vectors; Persian items keep text + meaning rows)
+    # The student's embedding is evaluated above but NOT used for free-text search in the UI:
+    # its cross-lingual retrieval is near chance, so shipping it would mislead.
     REC.mkdir(parents=True, exist_ok=True)
     all_keys = [f"tr:{m['id']}" for m in db["turkish"]] + [f"fa:{m['id']}" for m in db["farsi"]]
-    (REC / "message_index.json").write_text(json.dumps({"keys": all_keys, "row_keys": keys_rows, "dim": int(V.shape[1]), "source": "paraphrase-multilingual-MiniLM-L12-v2 (frozen teacher)"}))
-    (REC / "message_index.bin").write_bytes(V.astype("<f4").tobytes())
     # precomputed "similar notes" for every message (neural, cross-lingual)
     item_vecs = {k: [] for k in all_keys}
     for k, v in zip(keys_rows, V):
@@ -192,6 +192,7 @@ def main() -> None:
         "label_meaning": "binary polarity of the WRITTEN TEXT only; used to tint visuals, never to infer a person's emotions",
         "threshold": chosen,
         "embedding_dim": int(V.shape[1]),
+        "embedding_note": "distilled embedding is exported for evaluation only; the UI does not use it (see MODEL_CARD.md)",
         "input": "ids",
         "outputs": {"probs": "probs", "embedding": "embedding", "attention": "attention"},
         "max_feats": MAX_FEATS,

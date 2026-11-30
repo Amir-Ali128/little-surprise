@@ -37,7 +37,7 @@ test("hidden carbon heart still reveals the original message", async ({ page }) 
   await expect(egg).toBeHidden();
 });
 
-test("night lab: manual atmosphere, local tone model and semantic search", async ({ page }) => {
+test("night lab: manual atmosphere, local tone model and lexical search", async ({ page }) => {
   await enterStory(page);
   await page.getByTestId("open-lab").click();
   const lab = page.getByTestId("lab");
@@ -45,7 +45,7 @@ test("night lab: manual atmosphere, local tone model and semantic search", async
   await expect(lab.getByRole("button", { name: "Takımyıldızı" })).toHaveAttribute("aria-pressed", "true");
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
-  await lab.getByLabel("Bir kelime ya da cümle (TR · FA · EN)").fill("gülüşün ve yıldızlar");
+  await lab.getByLabel("Bir kelime ya da cümle (TR · FA · EN)").fill("gülüşün aklımda");
   await page.getByTestId("lab-analyse").click();
   await expect(page.getByTestId("lab-results")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("lab-results").locator("li").first()).toBeVisible();

@@ -162,7 +162,6 @@ export const gift: GiftContent = {
         motif: { label: "Motif", roses: "güller", stars: "yıldızlar", carbon: "karbon", wings: "kanatlar" },
       },
       image: { roses: "gül", other_flowers: "çiçek", not_flower: "diğer", unsure: "emin değilim" },
-      neural: "nöral",
       lexical: "sözcüksel",
     },
   },

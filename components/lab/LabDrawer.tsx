@@ -5,7 +5,6 @@ import { ATMOSPHERES } from "@/lib/atmosphere";
 import { messageByKey } from "@/lib/content/messages";
 import type { AtmosphereId, MessageDb, V3Content } from "@/lib/content/types";
 import { loadOrt } from "@/lib/ml/runtime";
-import { parseIndex, searchIndex, type MessageIndex } from "@/lib/ml/semantic";
 import { TfidfIndex, type TfidfModel } from "@/lib/ml/tfidf";
 import { ToneModel, type OrtLike, type ToneMeta } from "@/lib/ml/tone";
 import { VisionModel, fileToRgba, type VisionMeta } from "@/lib/ml/vision";
@@ -42,11 +41,10 @@ export default function LabDrawer({
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [tone, setTone] = useState<{ label: "soft" | "heavy" | "unsure"; confidence: number } | null>(null);
-  const [neural, setNeural] = useState<{ key: string; score: number }[]>([]);
   const [lexical, setLexical] = useState<{ key: string; score: number }[]>([]);
   const [img, setImg] = useState<{ label: string; confidence: number } | null>(null);
   const [imgStatus, setImgStatus] = useState<Status>("idle");
-  const tone$ = useRef<Promise<{ model: ToneModel; index: MessageIndex; tfidf: TfidfIndex }> | null>(null);
+  const tone$ = useRef<Promise<{ model: ToneModel; tfidf: TfidfIndex }> | null>(null);
   const vision$ = useRef<Promise<VisionModel> | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
@@ -62,15 +60,13 @@ export default function LabDrawer({
 
   const loadTone = useCallback(() => {
     tone$.current ??= (async () => {
-      const [ort, meta, idxMeta, idxBuf, tf] = await Promise.all([
+      const [ort, meta, tf] = await Promise.all([
         loadOrt(),
         fetch("/models/tone/meta.json").then((r) => r.json() as Promise<ToneMeta>),
-        fetch("/models/recommend/message_index.json").then((r) => r.json()),
-        fetch("/models/recommend/message_index.bin").then((r) => r.arrayBuffer()),
         fetch("/models/recommend/tfidf.json").then((r) => r.json() as Promise<TfidfModel>),
       ]);
       const model = await ToneModel.create(ort as unknown as OrtLike, "/models/tone/model.onnx", meta);
-      return { model, index: parseIndex(idxMeta, idxBuf), tfidf: new TfidfIndex(tf) };
+      return { model, tfidf: new TfidfIndex(tf) };
     })();
     return tone$.current;
   }, []);
@@ -80,10 +76,9 @@ export default function LabDrawer({
     if (!q) return;
     setStatus("loading");
     try {
-      const { model, index, tfidf } = await loadTone();
+      const { model, tfidf } = await loadTone();
       const r = await model.run(q);
       setTone({ label: r.label, confidence: r.confidence });
-      setNeural(searchIndex(index, r.embedding, 3));
       setLexical(tfidf.search(q, 3).filter((x) => x.score > 0));
       onAi(r.label === "unsure" ? null : TONE_TO_ATMOSPHERE[r.label]);
       setStatus("ready");
@@ -220,10 +215,6 @@ export default function LabDrawer({
               <div className="meter">
                 <i style={{ width: `${Math.round(tone.confidence * 100)}%` }} />
               </div>
-              <p className="field-label" style={{ marginTop: 16 }}>
-                {T.similar} · {v3.lab.neural}
-              </p>
-              <ul className="result-list">{neural.map((n) => label(n.key))}</ul>
               {lexical.length > 0 && (
                 <>
                   <p className="field-label" style={{ marginTop: 16 }}>
