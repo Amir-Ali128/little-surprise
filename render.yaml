@@ -1,0 +1,25 @@
+# Render Blueprint (optional). Nothing is deployed automatically from this branch.
+services:
+  - type: web
+    name: little-surprise
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /unlock
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SITE_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        value: claude-sonnet-4-6
+      - key: COOKIE_SECURE
+        value: "true"

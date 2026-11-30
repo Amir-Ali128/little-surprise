@@ -15,8 +15,8 @@ def generate_qr(url, output_path="tannaz_qr.png"):
     qr.make(fit=True)
 
     qr_image = qr.make_image(
-        fill_color="#C9A84C",
-        back_color="#0D0D1A",
+        fill_color="#C9977E",
+        back_color="#0B0B0F",
     ).convert("RGB")
 
     qr_image = qr_image.resize((500, 500))

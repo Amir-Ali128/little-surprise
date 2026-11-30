@@ -1,0 +1,162 @@
+{
+ "items": 99,
+ "tfidf_vocab": 2691,
+ "crosslingual_meaning_to_persian": {
+  "method": "tfidf",
+  "n": 44,
+  "recall@1": 0.022727272727272728,
+  "recall@5": 0.11363636363636363,
+  "mrr": 0.09938013393929772,
+  "chance_recall@1": 0.022727272727272728
+ },
+ "crosslingual_meaning_to_persian_teacher": {
+  "method": "multilingual MiniLM (frozen)",
+  "n": 44,
+  "recall@1": 0.9318181818181818,
+  "recall@5": 1.0,
+  "mrr": 0.9621212121212122
+ },
+ "kmeans": {
+  "n_items": 99,
+  "space": "multilingual MiniLM sentence embeddings (TR texts + FA texts)",
+  "by_k": {
+   "2": {
+    "silhouette_cosine": 0.16330155730247498,
+    "cluster_sizes": [
+     66,
+     33
+    ]
+   },
+   "3": {
+    "silhouette_cosine": 0.10345051437616348,
+    "cluster_sizes": [
+     43,
+     30,
+     26
+    ]
+   },
+   "4": {
+    "silhouette_cosine": 0.11187402158975601,
+    "cluster_sizes": [
+     31,
+     28,
+     22,
+     18
+    ]
+   },
+   "5": {
+    "silhouette_cosine": 0.13481611013412476,
+    "cluster_sizes": [
+     28,
+     23,
+     17,
+     17,
+     14
+    ]
+   },
+   "6": {
+    "silhouette_cosine": 0.14267055690288544,
+    "cluster_sizes": [
+     30,
+     19,
+     14,
+     14,
+     13,
+     9
+    ]
+   },
+   "7": {
+    "silhouette_cosine": 0.1273469179868698,
+    "cluster_sizes": [
+     31,
+     18,
+     12,
+     11,
+     11,
+     10,
+     6
+    ]
+   },
+   "8": {
+    "silhouette_cosine": 0.14520995318889618,
+    "cluster_sizes": [
+     22,
+     15,
+     14,
+     13,
+     12,
+     9,
+     9,
+     5
+    ]
+   },
+   "9": {
+    "silhouette_cosine": 0.15733638405799866,
+    "cluster_sizes": [
+     17,
+     16,
+     15,
+     13,
+     12,
+     10,
+     7,
+     5,
+     4
+    ]
+   },
+   "10": {
+    "silhouette_cosine": 0.1501394361257553,
+    "cluster_sizes": [
+     23,
+     16,
+     11,
+     10,
+     10,
+     7,
+     6,
+     6,
+     5,
+     5
+    ]
+   }
+  },
+  "best_k_by_silhouette_overall": 2,
+  "chosen_k_in_4_to_8": 8,
+  "decision_rule": "use clusters for constellation grouping only if best silhouette >= 0.10; otherwise keep nearest-neighbour recommendations only",
+  "used": true,
+  "language_mix_per_cluster": [
+   {
+    "tr": 4,
+    "fa": 1
+   },
+   {
+    "tr": 3,
+    "fa": 10
+   },
+   {
+    "tr": 13,
+    "fa": 2
+   },
+   {
+    "tr": 6,
+    "fa": 8
+   },
+   {
+    "tr": 13,
+    "fa": 9
+   },
+   {
+    "tr": 9,
+    "fa": 3
+   },
+   {
+    "tr": 4,
+    "fa": 5
+   },
+   {
+    "tr": 3,
+    "fa": 6
+   }
+  ]
+ }
+}

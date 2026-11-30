@@ -213,7 +213,7 @@ export default function LabDrawer({
           </p>
           {status === "failed" && <p className="note">{T.modelFailed}</p>}
           {status === "ready" && tone && (
-            <div data-testid="lab-results">
+            <div data-testid="lab-results" data-confidence={tone.confidence.toFixed(6)}>
               <p className="note" style={{ marginTop: 10 }}>
                 {T.toneTitle}: {T.tone[tone.label]} · {Math.round(tone.confidence * 100)}%
               </p>
