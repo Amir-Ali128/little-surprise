@@ -1,88 +1,75 @@
-# Little Surprise — Midnight Angel
+# Little Surprise V3 — Midnight Angel Signature Edition
 
-A small private digital gift built around a black-heart, rose-gold angel and subtle carbon-fiber visual language.
+A private, password-protected, cinematic digital gift for Tannaz — midnight black and obsidian, rose gold,
+carbon fibre, black hearts and roses, angel wings and halos — with small, honest machine-learning
+features working quietly in the background.
 
-The experience is intentionally quiet: a password-protected entrance, a sealed digital letter, a short scene-by-scene story, and one fresh Turkish + Farsi note generated for the moment.
+> Bu proje Tannaz için hazırlanmış özel bir dijital hediyedir. V2'deki tüm mesajlar, Türkçe ve Farsça
+> cümleler, gizli mesaj ve hikâye **birebir** korunmuştur; otomatik testler bunu her seferinde doğrular.
 
-## V2 experience
+## The experience
 
-- Midnight black / rose-gold visual system
-- Subtle carbon-fiber texture
-- Animated sealed-letter reveal
-- Six-step mobile-first story flow
-- Turkish + Farsi presentation
-- Protected AI message endpoint
-- Offline/fallback message database
-- Reduced-motion support
-- QR-code generator
-- No-store and basic privacy/security headers
+| Step | What happens |
+|---|---|
+| Entrance | Rose-gold seal, metallic `فرشته`, starfield and drifting motes; server-side password check |
+| Gift box | 3D black lacquer / carbon-fibre box with rose-gold ribbon and bow; tap → lid lifts, a volumetric light shaft rises |
+| Envelope | The V2 letter, now in CSS 3D: the wax seal splits, the flap opens, the letter rises |
+| Angel | Thousands of glowing particles gather into wings and a halo |
+| 01 · FOR YOU | Original text over the particle wings |
+| 02 · A LITTLE THOUGHT | Midnight rose garden — procedural black roses, rose-gold butterflies, falling petals |
+| 03 · فارسی | Constellation sky; each constellation is a semantic cluster of the original messages |
+| 04 · WHY THIS EXISTS | The gift box again, open, glowing |
+| 05 · JUST FOR THIS MOMENT | AI/offline bilingual note + interactive constellation: tap a star to read an original message and its cross-lingual neighbours |
+| 06 · THAT'S ALL | Carbon-fibre heart with polished rose-gold edges behind frosted glass, wings, petals |
+| Hidden | Hold the carbon heart 3 s (V2 surprise, unchanged) · triple-tap the signature |
 
-## Project structure
+Controls: original ambient piano (synthesised live, off until turned on), optional sound effects,
+calm-motion mode, and the optional **gece atölyesi** (night lab).
 
-```txt
-little-surprise/
-├── app.py
-├── requirements.txt
-├── Procfile
-├── README.md
-├── LICENSE
-├── PRIVACY.md
-├── .gitignore
-├── .env.example
-├── templates/
-│   └── index.html
-├── data/
-│   └── messages.json
-└── scripts/
-    └── generate_qr.py
-```
+## AI behind the scenes (all optional, all on-device except the note)
 
-## Environment variables
+| Feature | Model | Where it runs |
+|---|---|---|
+| Similar notes (cross-lingual) / constellation clusters | Multilingual MiniLM embeddings (frozen) + K-Means | precomputed offline |
+| Free-text search over existing messages | TF-IDF character n-grams | browser |
+| Tone-tinted lighting (TR · FA · EN) | Hashed-subword BiLSTM-attention, INT8 ONNX, 3.75 MB | browser (ONNX Runtime Web) |
+| Image → atmosphere | MobileNetV3-Small + trained head (roses / other flowers / other), 6.1 MB | browser |
+| Preference → atmosphere | Deterministic transparent recommender (no fabricated training data) | browser |
+| "Bu an için" note | Claude, V2 prompt verbatim, structured output + validation; offline fallback | server |
 
-Set these on Render:
+Headline numbers (held-out test sets): tone macro-F1 0.826 (TR 0.847 · FA 0.898 · EN 0.675);
+cross-lingual message retrieval recall@1 0.932; image classifier macro-F1 0.928. Screenshots: `docs/screenshots/`.
 
-```txt
-ANTHROPIC_API_KEY=your_api_key_here
-SITE_PASSWORD=choose_a_private_site_password
-SECRET_KEY=generate_a_long_random_secret
-MODEL_NAME=claude-sonnet-4-6
-COOKIE_SECURE=true
-```
+Measured results, limitations and intended use: **[MODEL_CARD.md](MODEL_CARD.md)**.
+Full report: **[FINAL_REPORT.md](FINAL_REPORT.md)**.
 
-`MODEL_NAME` is optional.
-
-`SECRET_KEY` should be a long random value so Flask sessions remain valid across Gunicorn workers and restarts.
-
-For local HTTP development only, set:
-
-```txt
-COOKIE_SECURE=false
-```
-
-`ACCESS_PASSWORD` remains accepted temporarily for compatibility, but `SITE_PASSWORD` is the preferred variable.
-
-## Deploy on Render
-
-Build command:
+## Quick start
 
 ```bash
-pip install -r requirements.txt
+npm ci
+cp .env.example .env.local        # SITE_PASSWORD, SECRET_KEY, COOKIE_SECURE=false for http
+npm run dev
 ```
 
-Start command:
+Quality gates:
 
 ```bash
-gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
+npm run lint && npm run typecheck && npm test   # unit + content preservation + ONNX parity
+npm run build                                   # includes the bundle privacy check
+npm run test:e2e                                # Playwright: desktop, Android, iPhone viewports
+python -m pytest tests/python                   # ML contract tests (needs ml/requirements.txt)
 ```
 
-## Generate the QR code
+## Documentation
 
-```bash
-python scripts/generate_qr.py https://your-render-url.onrender.com
-```
+[ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [PRIVACY.md](PRIVACY.md) ·
+[DEPLOYMENT.md](DEPLOYMENT.md) · [MODEL_CARD.md](MODEL_CARD.md) · [ml/DATASETS.md](ml/DATASETS.md) ·
+[FINAL_REPORT.md](FINAL_REPORT.md) · [AGENT_PROGRESS.md](AGENT_PROGRESS.md) · [CLAUDE.md](CLAUDE.md)
 
-By default this creates `tannaz_qr.png`.
+## Privacy in one paragraph
 
-## Privacy note
+No analytics, tracking, fingerprinting, location, camera or microphone. Nothing typed or chosen is stored or
+sent anywhere; the text and image tools run in the browser. The only external request is the optional AI
+note, and it contains no visitor data.
 
-This is a personal gift. Do not commit real passwords, API keys or private media to the repository. Keep secrets in Render environment variables.
+— Amir

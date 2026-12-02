@@ -1,0 +1,28 @@
+{
+ "backbone": "mobilenetv3_small_100",
+ "labels": [
+  "roses",
+  "other_flowers",
+  "not_flower"
+ ],
+ "size": 224,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "threshold": 0.65,
+ "input": "pixels",
+ "output": "logits",
+ "input_type": "float32",
+ "precision": "fp32",
+ "unsupported": [
+  "landscapes",
+  "night_sky"
+ ]
+}

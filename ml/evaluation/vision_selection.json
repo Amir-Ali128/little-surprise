@@ -1,0 +1,33 @@
+{
+ "rule": "ship the smallest exported model whose VALIDATION macro-F1 is within 0.025 of the best backbone; quantized variants only if they lose < 0.01 test macro-F1",
+ "val_macro_f1": {
+  "mobilenetv3_small_100": 0.9452907944830273,
+  "mobilenetv3_large_100": 0.9661405012920539,
+  "efficientnet_lite0": 0.956638630821583,
+  "resnet18": 0.9429885454948573
+ },
+ "best_val": "mobilenetv3_large_100",
+ "exported": {
+  "mobilenetv3_large_100": {
+   "size_fp32": 16815166,
+   "size_int8": 4715692,
+   "test_f1_fp32": 0.9466654892264218,
+   "test_f1_int8": 0.9025506203588396,
+   "lat_ms": {
+    "fp32": 11.857182500534691,
+    "int8": 11.35831900046469
+   }
+  },
+  "mobilenetv3_small_100": {
+   "size_fp32": 6095091,
+   "size_int8": 1874948,
+   "test_f1_fp32": 0.9279874074988427,
+   "test_f1_int8": 0.3465701676784316,
+   "lat_ms": {
+    "fp32": 3.5882259994650667,
+    "int8": 8.052191500155459
+   }
+  }
+ },
+ "shipped": "mobilenetv3_small_100 fp32"
+}
